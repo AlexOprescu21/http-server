@@ -100,6 +100,3 @@ optional<HttpRequest> parseHttpRequest(const string& raw){
     return req;
 }
 
-int main(){
-
-}

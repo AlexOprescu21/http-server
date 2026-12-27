@@ -21,6 +21,6 @@ struct HttpResponse{
     std::string build_string() const;
 };
 
-optional<string> readHttpRequest(int client_fd);
-optional<HttpRequest> parseHttpRequest(const string& raw);
-bool sendAll(int client_fd, const string& data);
+std::optional<std::string> readHttpRequest(int client_fd);
+std::optional<HttpRequest> parseHttpRequest(const std::string& raw);
+bool sendAll(int client_fd, const std::string& data);
