@@ -14,6 +14,7 @@ find_package(SQLite3 REQUIRED)
 add_executable(server
     src/main.cpp
     src/Http.cpp
+    src/Router.cpp
 )
 
 # Unde caută compilatorul fișierele .hpp

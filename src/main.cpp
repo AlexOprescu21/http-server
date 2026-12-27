@@ -6,6 +6,7 @@
 #include <netinet/in.h> 
 #include <unistd.h> 
 #include "Http.hpp"
+#include "Router.hpp"
 
 using namespace std;
 
@@ -36,26 +37,35 @@ int main(){
         return 1;
     }
     cout << "Server pornit pe portul 8080...\n";
+    Router router;
 
     while(true){
         client_fd = accept(server_fd, nullptr, nullptr);
+        if(client_fd < 0){
+            perror("Eroare la accept");
+            continue;
+        }
         auto raw = readHttpRequest(client_fd);
         if(raw){
             auto req = parseHttpRequest(*raw);
             HttpResponse res;
-            res.headers["Content-Type"] = "text/plain";
 
             if(req){
-                cout << req->method << " " << req->path << "\n";
-                res.status_code = 200;
-                res.status_text = "OK";
-                res.body = "Hello, World!";
+                cout<< req->method << " " << req->path << "\n";
+                res = router.handle(*req);
             }
             else{
                 res.status_code = 400;
                 res.status_text = "Bad Request";
                 res.body = "Cerere invalida";
             }
+            sendAll(client_fd, res.build_string());
+        }
+        else{
+            HttpResponse res;
+            res.status_code = 400;
+            res.status_text = "Bad Request";
+            res.body = "Cerere invalida";
             sendAll(client_fd, res.build_string());
         }
         close(client_fd);
