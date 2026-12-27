@@ -4,6 +4,7 @@
 #include <sstream>    
 #include <algorithm>    
 #include <cctype>    
+#include <charconv>
 
 using namespace std;
 
@@ -92,7 +93,8 @@ optional<HttpRequest> parseHttpRequest(const string& raw){
                 size_t end = value.find_last_not_of(" \t");
                 value = value.substr(start, end - start + 1);
             }
-
+            transform(key.begin(), key.end(), key.begin(),
+               [](unsigned char c){ return tolower(c); });
             req.headers[key] = value;
             
         }
@@ -100,3 +102,40 @@ optional<HttpRequest> parseHttpRequest(const string& raw){
     return req;
 }
 
+optional<string> readHttpRequest(int client_fd){
+    constexpr size_t MAX_SIZE = 1024 * 1024;
+    string data;
+    char chunk[4096];
+
+    while(data.find("\r\n\r\n") == string::npos){
+        ssize_t n = recv(client_fd, chunk, sizeof(chunk), 0);
+        if(n <= 0)
+            return nullopt;
+        data.append(chunk, n);
+        if(data.size() > MAX_SIZE)
+            return nullopt;
+    }
+    auto req = parseHttpRequest(data);
+    if(!req)
+        return nullopt;
+
+    size_t size = 0;
+    auto it = req->headers.find("content-length");
+    if(it != req->headers.end()){
+        const string& v = it->second;
+        auto [ptr, ec] = from_chars(v.data(), v.data() + v.size(), size);
+        if(ec != errc() || ptr != v.data() + v.size() || size > MAX_SIZE)
+            return nullopt;
+    }
+    size_t total = data.find("\r\n\r\n") + 4 + size;
+
+    while(data.size() < total){
+        ssize_t n = recv(client_fd, chunk, sizeof(chunk), 0);
+        if(n <= 0)
+            return nullopt;
+        data.append(chunk, n);
+        if(data.size() > MAX_SIZE)
+            return nullopt;
+    }
+    return data;
+}

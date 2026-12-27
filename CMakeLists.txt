@@ -13,9 +13,6 @@ find_package(SQLite3 REQUIRED)
 # Executabilul principal (vom adăuga aici fișierele .cpp pe măsură ce avansăm)
 add_executable(server
     src/main.cpp
-)
-add_executable(server
-    src/main.cpp
     src/Http.cpp
 )
 

@@ -5,6 +5,7 @@
 #include <sys/socket.h> 
 #include <netinet/in.h> 
 #include <unistd.h> 
+#include "Http.hpp"
 
 using namespace std;
 
@@ -38,26 +39,24 @@ int main(){
 
     while(true){
         client_fd = accept(server_fd, nullptr, nullptr);
-        if(client_fd < 0){
-            perror("Eroare la accept");
-            continue;
-        }
-        char buffer[4096];
-        ssize_t bytes_read = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
+        auto raw = readHttpRequest(client_fd);
+        if(raw){
+            auto req = parseHttpRequest(*raw);
+            HttpResponse res;
+            res.headers["Content-Type"] = "text/plain";
 
-        if(bytes_read > 0){
-            buffer[bytes_read] = '\0';
-            cout<<buffer;
-            string response =
-            "HTTP/1.1 200 OK\r\n"
-            "Content-Type: text/plain\r\n"
-            "Content-Length: 13\r\n"
-            "\r\n"
-            "Hello, World!";
-            ssize_t bytes_send = send(client_fd, response.c_str(), response.size(), 0);
-            if(bytes_send < 0){
-                perror("Eroare la send");
+            if(req){
+                cout << req->method << " " << req->path << "\n";
+                res.status_code = 200;
+                res.status_text = "OK";
+                res.body = "Hello, World!";
             }
+            else{
+                res.status_code = 400;
+                res.status_text = "Bad Request";
+                res.body = "Cerere invalida";
+            }
+            sendAll(client_fd, res.build_string());
         }
         close(client_fd);
     }
