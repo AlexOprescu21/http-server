@@ -57,7 +57,8 @@ int main(){
             else{
                 res.status_code = 400;
                 res.status_text = "Bad Request";
-                res.body = "Cerere invalida";
+                res.headers["Content-Type"] = "application/json";
+                res.body = "{\"error\":\"Cerere invalida\"}";
             }
             sendAll(client_fd, res.build_string());
         }
@@ -65,7 +66,8 @@ int main(){
             HttpResponse res;
             res.status_code = 400;
             res.status_text = "Bad Request";
-            res.body = "Cerere invalida";
+            res.headers["Content-Type"] = "application/json";
+            res.body = "{\"error\":\"Cerere invalida\"}";
             sendAll(client_fd, res.build_string());
         }
         close(client_fd);

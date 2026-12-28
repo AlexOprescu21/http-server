@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Căutăm librăriile pentru thread-uri și SQLite3
 find_package(Threads REQUIRED)
 find_package(SQLite3 REQUIRED)
+find_package(nlohmann_json REQUIRED)
 
 # Executabilul principal (vom adăuga aici fișierele .cpp pe măsură ce avansăm)
 add_executable(server
@@ -27,4 +28,5 @@ target_compile_options(server PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(server PRIVATE
     Threads::Threads
     SQLite::SQLite3
+    nlohmann_json::nlohmann_json
 )
